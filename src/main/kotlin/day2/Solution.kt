@@ -2,7 +2,6 @@ package day2
 
 import println
 import readAsString
-import kotlin.math.absoluteValue
 
 fun main() {
     check(part1("obbvb") == 16)
@@ -20,9 +19,8 @@ fun main() {
     part2(puzzleInput).println()
 }
 
-fun part1(input: String): Int {
-    val program = input.toCharArray()
-    val waypoints = "roygbv".toCharArray()
+fun part1(program: String): Int {
+    val waypoints = "roygbv"
 
     var pos = 0
     var distance = 0
@@ -38,35 +36,29 @@ fun part1(input: String): Int {
 }
 
 fun part2(input: String): Int {
-    val program = input.toCharArray().toMutableList()
-    val waypoints = "roygbv".toCharArray()
+    val program = input.toMutableList()
+    val waypoints = "roygbv"
 
     var pos = 0
     var distance = 0
 
-    var newProgram = mutableListOf<Char>()
     while (program.isNotEmpty()) {
         // choose the letter that creates the biggest shift
-        val orderedWaypoints = (waypoints.drop(pos.mod(waypoints.size)) + waypoints.take(pos.mod(waypoints.size))).toMutableList()
-        orderedWaypoints += orderedWaypoints.first()
+        val orderedWaypoints = waypoints.drop(pos) + waypoints.take(pos + 1)
 
-        val nextLetter = orderedWaypoints.filter { it in program }.takeLast(1)[0]
+        val nextLetter = orderedWaypoints.last { it in program }
 
         val newPos = waypoints.indexOf(nextLetter)
 
         distance += shift(newPos, pos, waypoints)
         pos = newPos
         program.remove(nextLetter)
-        newProgram.add(nextLetter)
     }
-
-    newProgram.println()
 
     return distance
 }
 
-private fun shift(newPos: Int, pos: Int, waypoints: CharArray): Int {
-    var shift = (newPos - pos).mod(waypoints.size)
-    if (shift == 0) shift = waypoints.size
-    return shift.absoluteValue
+private fun shift(newPos: Int, pos: Int, waypoints: String): Int {
+    val shift = (newPos - pos).mod(waypoints.length)
+    return if (shift == 0) waypoints.length else shift
 }
